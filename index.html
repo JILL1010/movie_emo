@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>AI 电影情感分析器</title>
+    <style>
+        /* 这里是一点简单的 CSS 魔法，让网页看起来不像 90 年代的产物 */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 400px; text-align: center; }
+        textarea { width: 100%; height: 100px; margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; resize: none; }
+        button { background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; width: 100%; }
+        button:hover { background-color: #45a049; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 18px; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎬 AI 影评分析器</h2>
+    <textarea id="reviewInput" placeholder="请输入你要分析的电影评论..."></textarea>
+    <button onclick="analyze()">开始分析</button>
+    <div id="result"></div>
+</div>
+
+<script>
+    // 这段 JavaScript 是前端的“跑腿小哥”，负责把数据送到后端
+    async function analyze() {
+        const text = document.getElementById('reviewInput').value;
+        const resultDiv = document.getElementById('result');
+
+        if (!text) {
+            resultDiv.innerText = "⚠️ 请先输入评论内容！";
+            return;
+        }
+
+        resultDiv.innerText = "🤖 AI 正在拼命思考中...";
+
+        try {
+            // 【核心枢纽】这里就是前端向你的 Python 后端发起 POST 请求的地方！
+            // 注意：请确保端口号（这里是 8055）和你终端里运行的端口号一致
+            const response = await fetch('http://127.0.0.1:8055/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json' // 告诉后端我们发的是 JSON
+                },
+                // 把用户输入的话，打包成你后端 ReviewRequest 模型要求的 {"text": "..."} 格式
+                body: JSON.stringify({ "text": text }) 
+            });
+
+            const data = await response.json(); // 解析后端返回的 JSON 数据
+            
+            // 把 Python 返回的 sentiment 提取出来，显示在网页上
+            resultDiv.innerText = "💡 分析结果：" + data.sentiment;
+
+        } catch (error) {
+            resultDiv.innerText = "❌ 糟糕，服务器连接失败了！";
+            console.error("出错了:", error);
+        }
+    }
+</script>
+
+</body>
+</html>

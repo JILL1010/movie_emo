@@ -1,8 +1,17 @@
 from fastapi import FastAPI
 from models import ReviewRequest
 from services import get_sentiment_from_llm
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get('/')
 def read_root():
@@ -12,10 +21,10 @@ def read_root():
     }
 
 @app.post("/analyze")
-def analyze_sentiment(request: ReviewRequest):
+async def analyze_sentiment(request: ReviewRequest):
     review_text = request.text
 
-    real_sentiment = get_sentiment_from_llm(review_text)
+    real_sentiment = await get_sentiment_from_llm(review_text)
 
     return {
         "original_text": review_text,
